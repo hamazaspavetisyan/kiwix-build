@@ -466,6 +466,15 @@ class CMakeBuilder(MakeBuilder):
     flatpak_buildsystem = "cmake"
     install_strip_target = "install/strip"
 
+    def _get_cmake_env(self):
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
+        if self.buildEnv.configInfo.build.endswith("_musl"):
+            # Cross-toolchain libraries can shadow the host libstdc++ used by CMake.
+            env.pop("LD_LIBRARY_PATH", None)
+        return env
+
     @property
     def build_type(self):
         if platform.system() == "Windows":
@@ -483,9 +492,7 @@ class CMakeBuilder(MakeBuilder):
             "--parallel",
             "4",
         ]
-        env = self.get_env(
-            cross_comp_flags=True, cross_compilers=False, cross_path=True
-        )
+        env = self._get_cmake_env()
         run_command(command, self.build_path, context, env=env)
 
     def _install(self, context):
@@ -501,9 +508,7 @@ class CMakeBuilder(MakeBuilder):
             "--parallel",
             "4",
         ]
-        env = self.get_env(
-            cross_comp_flags=True, cross_compilers=False, cross_path=True
-        )
+        env = self._get_cmake_env()
         run_command(command, self.build_path, context, env=env)
 
     @property
@@ -533,9 +538,7 @@ class CMakeBuilder(MakeBuilder):
             self.source_path,
             *cross_options,
         ]
-        env = self.get_env(
-            cross_comp_flags=True, cross_compilers=False, cross_path=True
-        )
+        env = self._get_cmake_env()
         self.set_configure_env(env)
         run_command(command, self.build_path, context, env=env)
 

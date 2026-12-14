@@ -7,6 +7,7 @@ class Pugixml(Dependency):
     name = "pugixml"
 
     class Source(ReleaseDownload):
+        archive_top_dir = "pugixml-1.16"
         archive = Remotefile(
             "pugixml-1.16.tar.gz",
             "4cee1ca4aad395170f4c7a07824f3bdd41f28316c6e1e1090a1425b278ec0b4b",
