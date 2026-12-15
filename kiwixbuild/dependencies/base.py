@@ -466,15 +466,6 @@ class CMakeBuilder(MakeBuilder):
     flatpak_buildsystem = "cmake"
     install_strip_target = "install/strip"
 
-    def _get_cmake_env(self):
-        env = self.get_env(
-            cross_comp_flags=True, cross_compilers=False, cross_path=True
-        )
-        if self.buildEnv.configInfo.build.endswith("_musl"):
-            # Cross-toolchain libraries can shadow the host libstdc++ used by CMake.
-            env.pop("LD_LIBRARY_PATH", None)
-        return env
-
     @property
     def build_type(self):
         if platform.system() == "Windows":
@@ -492,7 +483,9 @@ class CMakeBuilder(MakeBuilder):
             "--parallel",
             "4",
         ]
-        env = self._get_cmake_env()
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
         run_command(command, self.build_path, context, env=env)
 
     def _install(self, context):
@@ -508,7 +501,9 @@ class CMakeBuilder(MakeBuilder):
             "--parallel",
             "4",
         ]
-        env = self._get_cmake_env()
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
         run_command(command, self.build_path, context, env=env)
 
     @property
@@ -523,22 +518,19 @@ class CMakeBuilder(MakeBuilder):
         cross_options = []
         if not self.target.force_native_build and self.buildEnv.cmake_crossfile:
             cross_options += [f"-DCMAKE_TOOLCHAIN_FILE={self.buildEnv.cmake_crossfile}"]
-        build_type_option = (
-            []
-            if platform.system() == "Windows"
-            else [f"-DCMAKE_BUILD_TYPE={self.build_type}"]
-        )
         command = [
             *neutralEnv("cmake_command"),
             *self.configure_options,
-            *build_type_option,
+            f"-DCMAKE_BUILD_TYPE={self.build_type}",
             "-DCMAKE_VERBOSE_MAKEFILE:BOOL=ON",
             f"-DCMAKE_INSTALL_PREFIX={self.buildEnv.install_dir}",
             f"-DCMAKE_INSTALL_LIBDIR={self.buildEnv.libprefix}",
             self.source_path,
             *cross_options,
         ]
-        env = self._get_cmake_env()
+        env = self.get_env(
+            cross_comp_flags=True, cross_compilers=False, cross_path=True
+        )
         self.set_configure_env(env)
         run_command(command, self.build_path, context, env=env)
 

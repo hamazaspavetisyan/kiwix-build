@@ -62,6 +62,7 @@ class AndroidConfigInfo(ConfigInfo):
             "install_path": self.install_path,
             "binaries": self.binaries(),
             "root_path": pj(self.install_path, "sysroot"),
+            # CMake uses this as the Android target API level.
             "system_version": self.ndk_builder.api,
             "extra_libs": extra_libs,
             "extra_cflags": extra_cflags,
