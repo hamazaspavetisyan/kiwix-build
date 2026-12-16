@@ -12,6 +12,9 @@ class Pugixml(Dependency):
             "4cee1ca4aad395170f4c7a07824f3bdd41f28316c6e1e1090a1425b278ec0b4b",
             "https://github.com/zeux/pugixml/releases/download/v1.16/pugixml-1.16.tar.gz"
         )
+        # The upstream tarball has no directory entries, so the top
+        # directory cannot be detected automatically.
+        archive_top_dir = "pugixml-1.16"
 
     class Builder(CMakeBuilder):
         def get_env(self, *, cross_comp_flags, cross_compilers, cross_path):
