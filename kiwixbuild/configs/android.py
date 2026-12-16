@@ -44,6 +44,13 @@ class AndroidConfigInfo(ConfigInfo):
     def install_path(self):
         return self.ndk_builder.install_path
 
+    @property
+    def compiler_target(self):
+        # Same target as the NDK clang wrappers. NDK r23 keeps the CRT objects
+        # and libc++ in per-API folders, so clang needs the API in the target.
+        triple = "armv7a-linux-androideabi" if self.arch == "arm" else self.arch_full
+        return "{}{}".format(triple, self.ndk_builder.api)
+
     def get_cross_config(self):
         extra_libs = [
             "-llog",
@@ -64,6 +71,7 @@ class AndroidConfigInfo(ConfigInfo):
             "root_path": pj(self.install_path, "sysroot"),
             # CMake uses this as the Android target API level.
             "system_version": self.ndk_builder.api,
+            "compiler_target": self.compiler_target,
             "extra_libs": extra_libs,
             "extra_cflags": extra_cflags,
             "host_machine": {

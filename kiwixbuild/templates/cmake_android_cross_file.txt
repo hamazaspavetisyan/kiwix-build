@@ -6,5 +6,7 @@ SET(CMAKE_ANDROID_STANDALONE_TOOLCHAIN {install_path})
 
 SET(CMAKE_C_COMPILER "{binaries[CC]}")
 SET(CMAKE_CXX_COMPILER "{binaries[CXX]}")
+SET(CMAKE_C_COMPILER_TARGET {compiler_target})
+SET(CMAKE_CXX_COMPILER_TARGET {compiler_target})
 
 SET(CMAKE_FIND_ROOT_PATH {root_path})
